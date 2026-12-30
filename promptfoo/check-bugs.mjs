@@ -19,4 +19,5 @@ for (const [bot, count] of Object.entries(failed)) {
   ok &&= right;
   console.log(`${right ? "✓" : "✗ WRONG:"} ${bot}: ${count} failed`);
 }
+console.log(ok ? "✓ Every broken bot is noticed, with no false alarm." : "✗ WRONG: see above.");
 process.exit(ok ? 0 : 1);

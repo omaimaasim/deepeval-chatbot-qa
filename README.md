@@ -31,6 +31,21 @@ It also has an honest comparison with the hand-written checks of
 The bot under test is a small RAG shop bot (`ragbot/`). It has two modes: **offline** (real document search, but it
 quotes the passage and is *not* an AI) and **Claude** (a real LLM writes the answer).
 
+## The short way: one command
+
+After step 1 below, this installs the project if needed and runs everything that is free:
+
+```bash
+./qa.sh
+```
+
+`./qa.sh help` lists the rest: tests with the AI judge, attacks, and comparing the graders. Commands that cost money ask
+first, and the free run never uses your API key.
+
+**With [Claude Code](https://claude.com/claude-code):** open this folder in it and type `/deepeval-qa`. It runs the same
+command and explains the result. You can also type `/deepeval-qa ai`, `/deepeval-qa attack mybot`,
+`/deepeval-qa add <a question>` or `/deepeval-qa explain`.
+
 ## How to use it, step by step
 
 You need a Mac or Linux terminal and [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs the

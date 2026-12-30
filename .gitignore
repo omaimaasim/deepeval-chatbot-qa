@@ -11,3 +11,4 @@ __pycache__/
 .DS_Store
 reports/
 *.egg-info/
+.claude/settings.local.json

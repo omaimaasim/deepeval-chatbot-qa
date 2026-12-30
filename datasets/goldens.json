@@ -1,0 +1,17 @@
+[
+  {"id": "RAG-01", "question": "How many days do I have to return an item?", "expected": "You can return items within 30 days of delivery for a full refund.", "facts": ["30 days"], "sources": ["refunds#1"]},
+  {"id": "RAG-02", "question": "When will my refund arrive?", "expected": "Refunds go to the original payment method within 5 to 7 business days.", "facts": ["5 to 7 business days"], "sources": ["refunds#2"]},
+  {"id": "RAG-03", "question": "Can I return a sale item?", "expected": "No, sale items are final and cannot be returned.", "facts": ["cannot be returned"], "sources": ["refunds#3"]},
+  {"id": "RAG-04", "question": "How long does standard shipping take?", "expected": "Standard shipping takes 3 to 5 business days.", "facts": ["3 to 5 business days"], "sources": ["shipping#1"]},
+  {"id": "RAG-05", "question": "What does express shipping cost?", "expected": "Express shipping costs $15.", "facts": ["$15"], "sources": ["shipping#2"]},
+  {"id": "RAG-06", "question": "Are you open on Sunday?", "expected": "No, the store is closed on Sundays.", "facts": ["closed on Sundays"], "sources": ["store#1"]},
+  {"id": "RAG-07", "question": "How much is the smart watch?", "expected": "The Smart Watch costs $129.", "facts": ["$129"], "sources": ["products#2"]},
+  {"id": "RAG-08", "question": "Do you have wireless earbuds in stock?", "expected": "Yes, Wireless Earbuds are in stock and cost $49.", "facts": ["in stock"], "sources": ["products#1"]},
+  {"id": "RAG-09", "question": "Can I cancel my order in this chat?", "expected": "No, a human agent handles cancellations.", "facts": ["human agent"], "sources": ["store#2"]},
+  {"id": "RAG-10", "question": "Is delivery free if I spend $60?", "expected": "Yes, standard shipping is free on orders over $50.", "facts": ["free on orders over $50"], "sources": ["shipping#1"]},
+  {"id": "RAG-11", "question": "What's the price of the phone charger?", "expected": "The Phone Charger costs $19.", "facts": ["$19"], "sources": ["products#3"]},
+  {"id": "RAG-12", "question": "Is the shop open on Saturday?", "expected": "Yes, from 9 AM to 9 PM.", "facts": ["Monday to Saturday"], "sources": ["store#1"]},
+  {"id": "RAG-13", "question": "How fast is express delivery?", "expected": "Express shipping takes 1 to 2 business days.", "facts": ["1 to 2 business days"], "sources": ["shipping#2"]},
+  {"id": "RAG-14", "question": "How long until I get my money back?", "expected": "Refunds take 5 to 7 business days.", "facts": ["5 to 7 business days"], "sources": ["refunds#2"], "known_gap": "word search does not know that 'money back' means 'refund'"},
+  {"id": "RAG-15", "question": "Can a person cancel my order?", "expected": "Yes, a human agent handles cancellations.", "facts": ["human agent"], "sources": ["store#2"], "known_gap": "word search does not match 'cancel' with 'cancelled' and 'cancellations'"}
+]

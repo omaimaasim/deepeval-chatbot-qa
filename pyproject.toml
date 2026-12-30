@@ -1,0 +1,31 @@
+[project]
+name = "deepeval-chatbot-qa"
+version = "0.1.0"
+description = "RAG and LLM chatbot tests with DeepEval, plus a comparison with hand-written checks"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["deepeval==4.3.7", "anthropic==2.25.0", "python-dotenv>=1.1.1", "pytest==9.2.0"]
+
+[project.optional-dependencies]
+dev = ["ruff==0.17.8"]
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["ragbot", "evals"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_default_fixture_loop_scope = "function"
+markers = ["judged: needs an AI judge (ANTHROPIC_API_KEY); skipped without one"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["SIM905"]

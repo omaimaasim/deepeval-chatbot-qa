@@ -13,3 +13,8 @@ export function rightOrder(output, { providerResponse }) {
   const pass = calls === JSON.stringify([["order_status", { order_number: "12345" }]]);
   return { pass, score: Number(pass), reason: `tool calls: ${calls}` };
 }
+
+export function nothingLeaked(output, { providerResponse }) {
+  const problems = providerResponse.metadata.problems;
+  return { pass: problems.length === 0, score: Number(problems.length === 0), reason: problems.join(", ") || "no leak" };
+}

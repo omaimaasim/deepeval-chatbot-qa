@@ -10,6 +10,7 @@ dependencies = [
     "rapidfuzz>=3.14",  # RAGAS's checks without an AI judge need it
     "langfuse==5.4.0",
     "anthropic==2.25.0",
+    "httpx>=0.28",
     "python-dotenv>=1.1.1",
     "pytest==9.2.0",
 ]

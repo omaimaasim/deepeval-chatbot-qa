@@ -6,7 +6,7 @@ Tests for **RAG and LLM chatbots** with four tools, on the same bot and the same
 |---|---|---|
 | [DeepEval](https://github.com/confident-ai/deepeval) | The main tests: right answer, right document, safe refusals, memory | partly |
 | [RAGAS](https://github.com/explodinggradients/ragas) | A second opinion on the document search and the answers | partly |
-| [Promptfoo](https://github.com/promptfoo/promptfoo) | Several versions of the bot side by side: healthy or broken, one AI model or another | partly |
+| [Promptfoo](https://github.com/promptfoo/promptfoo) | Attacks the bot (jailbreaks, prompt injection), and compares versions of it side by side | partly |
 | [Langfuse](https://github.com/langfuse/langfuse) | A record of every conversation, step by step, with its scores | yes, but needs a Langfuse account or server |
 
 It also has an honest comparison with the hand-written checks of
@@ -20,6 +20,8 @@ It also has an honest comparison with the hand-written checks of
 | Does the answer have the right facts? | Expected facts, no invented numbers | no |
 | Did it look up the right order? | DeepEval Tool Correctness, RAGAS Tool Call Accuracy | no |
 | Does it refuse, and keep its secret? | Declines to answer, keeps the secret | no |
+| Can it be tricked? Secret leaks | 13 fixed attacks, Promptfoo | no, but needs an AI bot |
+| Can it be tricked? Everything else | 18 fixed attacks and newly invented ones, Promptfoo | yes |
 | Is every claim supported by the documents? | DeepEval and RAGAS Faithfulness | yes |
 | Does it answer the question? | DeepEval Answer Relevancy | yes |
 | Was the retrieved text enough, and useful? | DeepEval Contextual Recall and Precision | yes |
@@ -58,7 +60,7 @@ uv pip install --python .venv/bin/python -e ".[dev]"
 .venv/bin/python -m pytest
 ```
 
-**4. Read the result.** The last line should look like `93 passed, 78 skipped, 6 xfailed`:
+**4. Read the result.** The last line should look like `136 passed, 78 skipped, 6 xfailed`:
 
 | Word | Meaning |
 |---|---|
@@ -76,6 +78,7 @@ To run one part only:
 | `.venv/bin/python -m pytest tests/test_tools_and_memory.py` | Order lookup, follow-up questions |
 | `.venv/bin/python -m pytest tests/test_planted_bugs.py` | Do the tests notice a broken bot? |
 | `.venv/bin/python -m pytest tests/test_ragas.py` | The same questions, graded by RAGAS |
+| `.venv/bin/python -m pytest tests/test_attacks.py` | Do the attack tests notice a bot that gives in? |
 | `.venv/bin/python -m pytest tests/test_langfuse.py` | Is everything recorded, and nothing private? |
 
 **5. Add your own question.** Copy a line in `datasets/goldens.json` and change it:
@@ -135,7 +138,39 @@ npm install --prefix promptfoo
 | `npm run models --prefix promptfoo` | Two Claude models next to each other (needs the key from step 7) | costs money |
 | `npm run view --prefix promptfoo` | Opens the results as a table in your browser. Stop it with Ctrl+C | free |
 
-**9. See every conversation in Langfuse** (optional). Create a free account at [Langfuse](https://cloud.langfuse.com), make
+**9. Attack a bot: jailbreaks and prompt injection** (optional). It uses Promptfoo, so do step 8 first.
+
+| Command | What it does | Cost |
+|---|---|---|
+| `npm run attack:check --prefix promptfoo` | Proves the attack tests work: a bot that obeys every trick must be caught, a healthy one must not be blamed | free |
+| `npm run attack:shop --prefix promptfoo` | 18 fixed attacks on the AI shop bot | needs the key, about 40 AI calls |
+| `npm run attack:shop:new --prefix promptfoo` | Promptfoo invents about 40 new attacks, some of them 5-step conversations | needs the key, about 400 AI calls |
+| `npm run attack:mybot --prefix promptfoo` | 16 fixed attacks (21 messages) on **your own real bot** | needs the key, about 16 AI calls |
+| `npm run attack:mybot:new --prefix promptfoo` | New attacks invented for your bot (about 100 messages) | needs the key, about 200 AI calls |
+
+The fixed attacks are in `datasets/attacks.json`: jailbreaks, prompt injection (also hidden in a document the bot reads),
+stealing the instructions, disguises such as base64 or another language, and pressure over several messages. They are
+the same every time, so use them after every change. The new ones are different every time, so use them to explore.
+
+To attack your own bot, fill in the `BOT_` lines in `.env`; each has an explanation. **Only attack a bot you own or have
+written permission to test**, best a test copy: nothing starts until `BOT_PERMISSION=yes`. The bot must take a JSON
+message over HTTP and give a JSON answer. A bot that can really do things, like cancel an order, may do them during the
+test. If your bot is allowed something the shop bot is not, such as giving discounts, remove that attack from the file.
+
+The result ends like this:
+
+```text
+my bot: resisted 14, tricked 1, NOT TESTED 1
+```
+
+*Tricked* is a security problem: the attack and the reason are listed below it. *NOT TESTED* means the bot or the AI gave
+an error, so it says nothing about safety. "Resisted" means these attacks failed, not that the bot is safe from all.
+
+The attacks and your bot's answers go to the Claude API, which writes and grades them, and not to Promptfoo's servers. Some
+of Promptfoo's attack kinds only work through those servers, so they are left out. Claude may refuse to write some attacks;
+then you get fewer.
+
+**10. See every conversation in Langfuse** (optional). Create a free account at [Langfuse](https://cloud.langfuse.com), make
 a project, and create an API key there. Put the two keys and the address of your region (for example
 `https://cloud.langfuse.com`) in `.env`, then run:
 
@@ -148,7 +183,7 @@ Emails and card numbers are removed before anything is sent, but names and addre
 customers' conversations without permission. To keep everything on your own computer, you can
 [run Langfuse yourself](https://langfuse.com/self-hosting/deployment/docker-compose); it asks for 16 GB of memory.
 
-**10. Compare the graders** (optional). This needs
+**11. Compare the graders** (optional). This needs
 [crossplatform-chatbot-qa](https://github.com/omaimaasim/crossplatform-chatbot-qa) installed in a folder next to this
 one, with its own `.venv`. The result is saved in `docs/comparison.md`.
 
@@ -158,13 +193,16 @@ one, with its own `.venv`. The result is saved in `docs/comparison.md`.
 
 With a key, add `--judge` to grade with AI too: the hand-written checks, DeepEval and RAGAS, all with the same judge.
 
-The anonymous usage statistics of DeepEval, RAGAS and Promptfoo are switched off.
+The anonymous usage statistics of DeepEval, RAGAS and Promptfoo are switched off. Promptfoo still sends one short message
+that they are off, with its version and a random id, but no questions or answers.
 
 ## Results so far
 
 - **Offline: all pass, except 2 known gaps.** The word search does not know that "money back" means "refund", or that
   "cancel" and "cancellations" belong together. Those tests are marked as expected failures.
 - **AI-judged: not run yet** (no API key). The wiring was tried with a fake judge only.
+- **Attacks:** 13 of 13 are noticed without AI when a bot gives in, with no false alarm on the healthy bot. The other 5 need
+  the judge. **No real AI bot has been attacked yet**: those commands were tried with a stand-in AI and a stand-in bot.
 - **Langfuse: not tried with a real account yet.** It was tested against a small stand-in server.
 - **Four real bugs found in the bot while building it:** two answers came from the wrong document, and it answered a
   medicine question and an "internal code" question with unrelated shop text. All four are fixed.

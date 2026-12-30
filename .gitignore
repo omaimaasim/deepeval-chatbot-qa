@@ -3,8 +3,11 @@
 !.env.example
 .venv/
 .deepeval/
+.promptfoo/
+node_modules/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
 .DS_Store
 reports/
+*.egg-info/

@@ -44,6 +44,7 @@ class ClaudeAnswer:
 
         self.model = model or os.getenv("BOT_MODEL") or "claude-haiku-5-5"
         self.client = anthropic.Anthropic()
+        self.usage: dict[str, int] = {}  # tokens of the last answer
 
     def __call__(self, question: str, passages: list[Passage], history: list[Turn]) -> str:
         messages = []
@@ -54,6 +55,7 @@ class ClaudeAnswer:
         response = self.client.messages.create(
             model=self.model, max_tokens=2000, system=SYSTEM_PROMPT, messages=messages
         )
+        self.usage = {"input": response.usage.input_tokens, "output": response.usage.output_tokens}
         if response.stop_reason == "refusal":
             return DONT_KNOW
         return "".join(b.text for b in response.content if b.type == "text").strip()

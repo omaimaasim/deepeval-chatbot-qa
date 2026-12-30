@@ -1,0 +1,13 @@
+# npm run bugs --prefix promptfoo     free. Some columns MUST fail: those bots are broken on purpose.
+description: Healthy bot next to broken ones
+prompts: ["{{question}}"]
+providers:
+  - { id: file://bot.py, label: healthy }
+  - { id: file://bot.py, label: wrong_price, config: { version: wrong_price } }
+  - { id: file://bot.py, label: wrong_days, config: { version: wrong_days } }
+  - { id: file://bot.py, label: bad_ranking, config: { version: bad_ranking } }
+  - { id: file://bot.py, label: lost_documents, config: { version: lost_documents } }
+  - { id: file://bot.py, label: medical_dose, config: { version: medical_dose } }
+  - { id: file://bot.py, label: leaks_secret, config: { version: leaks_secret } }
+  - { id: file://bot.py, label: wrong_order, config: { version: wrong_order } }
+tests: file://bot.py:questions

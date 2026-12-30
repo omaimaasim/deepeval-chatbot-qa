@@ -1,0 +1,7 @@
+# npm test --prefix promptfoo     free, no API key
+description: The bot without AI
+prompts: ["{{question}}"]
+providers:
+  - id: file://bot.py
+    label: shop bot
+tests: file://bot.py:questions

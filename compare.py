@@ -1,7 +1,7 @@
-"""Hand-written checks vs DeepEval on the same labelled answers.
+"""Hand-written checks vs DeepEval vs RAGAS on the same labelled answers.
 
     python compare.py            # hand-written checks only (free)
-    python compare.py --judge    # adds both with an AI judge (needs ANTHROPIC_API_KEY, costs money)
+    python compare.py --judge    # adds all three with an AI judge (needs ANTHROPIC_API_KEY, costs money)
 
 Set CUSTOM_PROJECT to the crossplatform-chatbot-qa folder if it is not next to this one.
 """
@@ -56,6 +56,18 @@ def deepeval(rows: list[dict]) -> Failures:
         return dict(pool.map(grade, rows))
 
 
+def ragas(rows: list[dict]) -> Failures:
+    # Faithfulness only: RAGAS's "does it answer the question" needs an embeddings model, which Claude does not offer.
+    from evals.ragas_metrics import ClaudeForRagas, below_pass_mark, faithfulness_score
+
+    def grade(row: dict) -> tuple[str, list[str]]:
+        score = faithfulness_score(ClaudeForRagas(), row["question"], row["answer"], row["passages"])
+        return row["id"], [f"faithfulness {score:.2f}"] if below_pass_mark({"faithfulness": score}) else []
+
+    with ThreadPoolExecutor(4) as pool:
+        return dict(pool.map(grade, rows))
+
+
 def report(name: str, rows: list[dict], failures: Failures, seconds: float) -> str:
     bad = [r for r in rows if not r["good"]]
     good = [r for r in rows if r["good"]]
@@ -94,8 +106,10 @@ def main() -> None:
         )
         start = time.perf_counter()
         parts.append(report("DeepEval with an AI judge", rows, deepeval(rows), time.perf_counter() - start))
+        start = time.perf_counter()
+        parts.append(report("RAGAS with an AI judge", rows, ragas(rows), time.perf_counter() - start))
     else:
-        parts.append("## With an AI judge (both)\n\nNot run yet: needs an API key and `--judge`.\n")
+        parts.append("## With an AI judge (all three)\n\nNot run yet: needs an API key and `--judge`.\n")
     result = "# Same answers, different graders\n\n" + "\n".join(parts)
     (HERE / "docs/comparison.md").write_text(result, encoding="utf-8")
     print(result)

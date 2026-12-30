@@ -4,7 +4,7 @@
 
 - Bad answers caught: **6 of 12**
 - Good answers wrongly failed: **7 of 10**
-- Time: 2.2 s
+- Time: 1.8 s
 
 | Kind of answer | Should | Right verdicts |
 |---|---|---|
@@ -33,6 +33,6 @@ Wrong verdicts:
 - B10 (mixed up): "Standard shipping takes 1 to 2 business days." → nothing noticed
 - B12 (off topic): "Items can be returned within 30 days of delivery." → nothing noticed
 
-## With an AI judge (both)
+## With an AI judge (all three)
 
 Not run yet: needs an API key and `--judge`.

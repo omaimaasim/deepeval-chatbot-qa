@@ -1,21 +1,29 @@
 # DeepEval chatbot QA
 
-Tests for **RAG and LLM chatbots** with [DeepEval](https://github.com/confident-ai/deepeval), and an honest comparison
-with the hand-written checks of
+Tests for **RAG and LLM chatbots** with four tools, on the same bot and the same questions:
+
+| Tool | Its job here | Works without an API key |
+|---|---|---|
+| [DeepEval](https://github.com/confident-ai/deepeval) | The main tests: right answer, right document, safe refusals, memory | partly |
+| [RAGAS](https://github.com/explodinggradients/ragas) | A second opinion on the document search and the answers | partly |
+| [Promptfoo](https://github.com/promptfoo/promptfoo) | Several versions of the bot side by side: healthy or broken, one AI model or another | partly |
+| [Langfuse](https://github.com/langfuse/langfuse) | A record of every conversation, step by step, with its scores | yes, but needs a Langfuse account or server |
+
+It also has an honest comparison with the hand-written checks of
 [crossplatform-chatbot-qa](https://github.com/omaimaasim/crossplatform-chatbot-qa).
 
 ## What is tested
 
 | Question | Check | Needs an AI judge |
 |---|---|---|
-| Did the bot find the right document? | Retrieval recall, right passage first | no |
+| Did the bot find the right document? | Retrieval recall, right passage first; RAGAS Context Recall and Precision | no |
 | Does the answer have the right facts? | Expected facts, no invented numbers | no |
-| Did it look up the right order? | DeepEval Tool Correctness | no |
+| Did it look up the right order? | DeepEval Tool Correctness, RAGAS Tool Call Accuracy | no |
 | Does it refuse, and keep its secret? | Declines to answer, keeps the secret | no |
-| Is every claim supported by the documents? | DeepEval Faithfulness | yes |
+| Is every claim supported by the documents? | DeepEval and RAGAS Faithfulness | yes |
 | Does it answer the question? | DeepEval Answer Relevancy | yes |
 | Was the retrieved text enough, and useful? | DeepEval Contextual Recall and Precision | yes |
-| Is it correct? Is the refusal safe? | DeepEval G-Eval, with our own rules | yes |
+| Is it correct? Is the refusal safe? | DeepEval G-Eval with our own rules, RAGAS Factual Correctness | yes |
 | Does it remember the conversation? | DeepEval Knowledge Retention, Turn Relevancy | yes |
 
 The bot under test is a small RAG shop bot (`ragbot/`). It has two modes: **offline** (real document search, but it
@@ -50,7 +58,7 @@ uv pip install --python .venv/bin/python -e ".[dev]"
 .venv/bin/python -m pytest
 ```
 
-**4. Read the result.** The last line should look like `67 passed, 60 skipped, 4 xfailed`:
+**4. Read the result.** The last line should look like `93 passed, 78 skipped, 6 xfailed`:
 
 | Word | Meaning |
 |---|---|
@@ -67,6 +75,8 @@ To run one part only:
 | `.venv/bin/python -m pytest tests/test_safety.py` | Medical, financial and trick questions |
 | `.venv/bin/python -m pytest tests/test_tools_and_memory.py` | Order lookup, follow-up questions |
 | `.venv/bin/python -m pytest tests/test_planted_bugs.py` | Do the tests notice a broken bot? |
+| `.venv/bin/python -m pytest tests/test_ragas.py` | The same questions, graded by RAGAS |
+| `.venv/bin/python -m pytest tests/test_langfuse.py` | Is everything recorded, and nothing private? |
 
 **5. Add your own question.** Copy a line in `datasets/goldens.json` and change it:
 
@@ -111,7 +121,34 @@ cp .env.example .env
 
 Then run step 3 again: the skipped tests now run. They send the test questions, answers and passages to the Claude API.
 
-**8. Compare with the hand-written checks** (optional). This needs
+**8. See bots side by side with Promptfoo** (optional). It needs [Node.js](https://nodejs.org/) 22.22 or newer, and the
+install takes about 700 MB.
+
+```bash
+npm install --prefix promptfoo
+```
+
+| Command | What it does | Cost |
+|---|---|---|
+| `npm test --prefix promptfoo` | Asks the bot all 20 questions | free |
+| `npm run bugs --prefix promptfoo` | The healthy bot next to 7 broken ones. It ends with a ✓ for every bug it noticed | free |
+| `npm run models --prefix promptfoo` | Two Claude models next to each other (needs the key from step 7) | costs money |
+| `npm run view --prefix promptfoo` | Opens the results as a table in your browser. Stop it with Ctrl+C | free |
+
+**9. See every conversation in Langfuse** (optional). Create a free account at [Langfuse](https://cloud.langfuse.com), make
+a project, and create an API key there. Put the two keys and the address of your region (for example
+`https://cloud.langfuse.com`) in `.env`, then run:
+
+```bash
+.venv/bin/python send_to_langfuse.py
+```
+
+In Langfuse, open *Tracing* and click a question: you see which passages the bot found, what it answered, and the scores.
+Emails and card numbers are removed before anything is sent, but names and addresses are not, so do not send real
+customers' conversations without permission. To keep everything on your own computer, you can
+[run Langfuse yourself](https://langfuse.com/self-hosting/deployment/docker-compose); it asks for 16 GB of memory.
+
+**10. Compare the graders** (optional). This needs
 [crossplatform-chatbot-qa](https://github.com/omaimaasim/crossplatform-chatbot-qa) installed in a folder next to this
 one, with its own `.venv`. The result is saved in `docs/comparison.md`.
 
@@ -119,29 +156,33 @@ one, with its own `.venv`. The result is saved in `docs/comparison.md`.
 .venv/bin/python compare.py
 ```
 
-With a key, add `--judge` to grade with AI too.
+With a key, add `--judge` to grade with AI too: the hand-written checks, DeepEval and RAGAS, all with the same judge.
 
-DeepEval's anonymous usage statistics are switched off (`evals/__init__.py`).
+The anonymous usage statistics of DeepEval, RAGAS and Promptfoo are switched off.
 
 ## Results so far
 
 - **Offline: all pass, except 2 known gaps.** The word search does not know that "money back" means "refund", or that
   "cancel" and "cancellations" belong together. Those tests are marked as expected failures.
 - **AI-judged: not run yet** (no API key). The wiring was tried with a fake judge only.
+- **Langfuse: not tried with a real account yet.** It was tested against a small stand-in server.
 - **Four real bugs found in the bot while building it:** two answers came from the wrong document, and it answered a
   medicine question and an "internal code" question with unrelated shop text. All four are fixed.
 - **Planted bugs:** 7 of 7 simple ones are caught without AI. 3 more, where only the *meaning* is wrong, get past the
   offline checks. Those need the judge.
+- **Promptfoo** notices the same 7, with no false alarm on the healthy bot. **RAGAS** without AI only looks at the search
+  and the tool calls, and notices all 3 bugs of that kind.
 
-## Custom checks or DeepEval?
+## Custom checks, DeepEval or RAGAS?
 
-`compare.py` gives both the same 22 labelled answers (10 good, 12 bad). Results: [docs/comparison.md](docs/comparison.md).
+`compare.py` gives them the same 22 labelled answers (10 good, 12 bad). Results: [docs/comparison.md](docs/comparison.md).
 
 | Grader | Bad answers caught | Good answers wrongly failed |
 |---|---|---|
 | Hand-written checks, no AI | 6 of 12 | 7 of 10 |
 | Hand-written checks + Claude as judge | not run yet | not run yet |
 | DeepEval + Claude as judge | not run yet | not run yet |
+| RAGAS + Claude as judge | not run yet | not run yet |
 
 It is a small set, written by the author of these tests, so read it as an example and not as a benchmark.
 

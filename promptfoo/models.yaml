@@ -1,0 +1,12 @@
+# npm run models --prefix promptfoo     needs ANTHROPIC_API_KEY, costs money
+description: Which Claude model answers best?
+prompts: ["{{question}}"]
+providers:
+  - { id: file://bot.py, label: Haiku, config: { version: claude, model: claude-haiku-5-5 } }
+  - { id: file://bot.py, label: Sonnet, config: { version: claude, model: claude-sonnet-5-5 } }
+defaultTest:
+  options:
+    provider: anthropic:messages:claude-opus-5-5
+tests:
+  - path: file://bot.py:questions
+    config: { judge: true }

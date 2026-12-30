@@ -1,0 +1,13 @@
+{
+  "name": "deepeval-chatbot-qa-promptfoo",
+  "private": true,
+  "description": "Promptfoo runs the same questions against several versions of the bot, side by side",
+  "engines": { "node": "^22.22.2 || ^24.15.0 || >=26" },
+  "scripts": {
+    "test": "node run.mjs eval -c offline.yaml",
+    "bugs": "node check-bugs.mjs",
+    "models": "node run.mjs eval -c models.yaml",
+    "view": "node run.mjs view --yes"
+  },
+  "devDependencies": { "promptfoo": "0.128.0" }
+}
